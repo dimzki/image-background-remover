@@ -30,7 +30,7 @@ def test_system():
     print("  -> Passed!", flush=True)
 
     print("\n[TEST 2] Testing Model Manager & Self-Contained Cache...", flush=True)
-    model_key = "birefnet-lite"
+    model_key = "isnet-anime"
     print(f"  Default model: {model_key}", flush=True)
     print(f"  Models directory: {MODELS_DIR}", flush=True)
     

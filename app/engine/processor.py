@@ -38,17 +38,50 @@ class ImageProcessor:
 
         return tensor, (orig_w, orig_h)
 
+    def clean_isolated_artifacts(self, mask_uint8: np.ndarray, min_area_ratio: float = 0.003, max_relative_ratio: float = 0.04) -> np.ndarray:
+        """
+        Removes disconnected floating background debris, bubble patches, halos,
+        and stray pixels using morphological connected components analysis.
+        """
+        try:
+            import cv2
+            _, binary = cv2.threshold(mask_uint8, 25, 255, cv2.THRESH_BINARY)
+            num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(binary, connectivity=8)
+            
+            if num_labels <= 1:
+                return mask_uint8
+                
+            total_pixels = mask_uint8.shape[0] * mask_uint8.shape[1]
+            areas = stats[1:, cv2.CC_STAT_AREA]
+            if len(areas) == 0:
+                return mask_uint8
+                
+            max_area = np.max(areas)
+            min_pixels = int(total_pixels * min_area_ratio) # e.g. 0.3% of image
+            
+            cleaned = mask_uint8.copy()
+            for i in range(1, num_labels):
+                area = stats[i, cv2.CC_STAT_AREA]
+                # If component is a small isolated island compared to the primary subject
+                if area < max_relative_ratio * max_area and area < min_pixels:
+                    cleaned[labels == i] = 0
+                    
+            return cleaned
+        except Exception as e:
+            return mask_uint8
+
     def postprocess(
         self,
         raw_mask_np: np.ndarray,
         orig_img: Image.Image,
         refine_edges: bool = True,
-        defringe_low: int = 12,
+        clean_artifacts: bool = True,
+        defringe_low: int = 15,
         solid_high: int = 238,
         bg_color: Optional[str] = None
     ) -> Tuple[Image.Image, Image.Image]:
         """
-        Refines mask and composites output image with alpha transparency or custom background.
+        Refines mask, removes floating background debris, and composites output image.
         Returns (result_rgba_image, mask_grayscale_image).
         """
         orig_w, orig_h = orig_img.size
@@ -66,30 +99,36 @@ class ImageProcessor:
         # Resize mask to original image dimensions
         mask_img = Image.fromarray(mask_uint8, mode="L")
         mask_img = mask_img.resize((orig_w, orig_h), Image.Resampling.BILINEAR)
-        mask_data = np.array(mask_img, dtype=np.float32)
+        mask_data = np.array(mask_img, dtype=np.uint8)
+
+        # Filter isolated background debris and bubble patches
+        if clean_artifacts:
+            mask_data = self.clean_isolated_artifacts(mask_data)
+
+        mask_float = mask_data.astype(np.float32)
 
         # Edge refinement: Defringing + Hermite smooth interpolation
         if refine_edges:
-            refined_alpha = np.zeros_like(mask_data, dtype=np.uint8)
+            refined_alpha = np.zeros_like(mask_float, dtype=np.uint8)
             
-            # Mask areas
+            # Dynamic threshold bounds
             low_thresh = float(defringe_low)
-            high_thresh = float(solid_high)
+            high_thresh = max(float(solid_high), low_thresh + 15.0)
             
             # Solid foreground
-            solid_mask = mask_data >= high_thresh
+            solid_mask = mask_float >= high_thresh
             refined_alpha[solid_mask] = 255
             
             # Smooth edge transition (Hermite curve: t * t * (3 - 2 * t))
-            transition_mask = (mask_data > low_thresh) & (mask_data < high_thresh)
-            t = (mask_data[transition_mask] - low_thresh) / (high_thresh - low_thresh)
+            transition_mask = (mask_float > low_thresh) & (mask_float < high_thresh)
+            t = (mask_float[transition_mask] - low_thresh) / (high_thresh - low_thresh)
             hermite = t * t * (3.0 - 2.0 * t) * 255.0
             refined_alpha[transition_mask] = np.round(hermite).astype(np.uint8)
             
             final_mask_img = Image.fromarray(refined_alpha, mode="L")
         else:
-            final_mask_img = mask_img
-            refined_alpha = np.array(mask_img, dtype=np.uint8)
+            final_mask_img = Image.fromarray(mask_data, mode="L")
+            refined_alpha = mask_data
 
         # Build output image
         orig_rgba = orig_img.convert("RGBA")
@@ -119,6 +158,7 @@ class ImageProcessor:
         image_input: Union[Image.Image, bytes],
         model_key: Optional[str] = None,
         refine_edges: Optional[bool] = None,
+        clean_artifacts: Optional[bool] = None,
         defringe_low: Optional[int] = None,
         solid_high: Optional[int] = None,
         bg_color: Optional[str] = None
@@ -133,6 +173,8 @@ class ImageProcessor:
             model_key = CONFIG["ai"]["default_model"]
         if refine_edges is None:
             refine_edges = CONFIG["ai"]["post_processing"]["default_refine_edges"]
+        if clean_artifacts is None:
+            clean_artifacts = True
         if defringe_low is None:
             defringe_low = CONFIG["ai"]["post_processing"]["defringe_low_threshold"]
         if solid_high is None:
@@ -171,6 +213,7 @@ class ImageProcessor:
             raw_mask,
             img,
             refine_edges=refine_edges,
+            clean_artifacts=clean_artifacts,
             defringe_low=defringe_low,
             solid_high=solid_high,
             bg_color=bg_color

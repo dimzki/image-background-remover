@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const modelSelect = document.getElementById('modelSelect');
   const modelHint = document.getElementById('modelHint');
   const refineEdgesToggle = document.getElementById('refineEdgesToggle');
+  const cleanArtifactsToggle = document.getElementById('cleanArtifactsToggle');
   const defringeSlider = document.getElementById('defringeSlider');
   const defringeVal = document.getElementById('defringeVal');
   const defringeGroup = document.getElementById('defringeGroup');
@@ -87,7 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- 2. Model Hints ---
   const modelHints = {
-    'birefnet-lite': 'State-of-the-art BiRefNet architecture optimized for ultra-fast GPU inference (~100ms).',
+    'isnet-anime': 'Gold-standard model trained specifically for 2D illustrations, anime art, and characters with props (~60ms).',
+    'birefnet-lite': 'High-speed bilateral reference model optimized for general photos and products (~90ms).',
     'rmbg-1.4': 'Ultra-fast production model matching Kreeatif app engine (~50ms).'
   };
 
@@ -104,6 +106,10 @@ document.addEventListener('DOMContentLoaded', () => {
   refineEdgesToggle.addEventListener('change', () => {
     defringeGroup.style.opacity = refineEdgesToggle.checked ? '1' : '0.4';
     defringeSlider.disabled = !refineEdgesToggle.checked;
+    if (currentRawFile) processCurrentFile();
+  });
+
+  cleanArtifactsToggle?.addEventListener('change', () => {
     if (currentRawFile) processCurrentFile();
   });
 
@@ -244,6 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     formData.append('file', currentRawFile);
     formData.append('model', modelSelect.value);
     formData.append('refine_edges', refineEdgesToggle.checked);
+    formData.append('clean_artifacts', cleanArtifactsToggle ? cleanArtifactsToggle.checked : true);
     formData.append('defringe_low', defringeSlider.value);
     formData.append('solid_high', '238');
 

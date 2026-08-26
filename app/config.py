@@ -38,11 +38,22 @@ def load_config() -> dict:
             "api_key": ""
         },
         "ai": {
-            "default_model": "birefnet-lite",
+            "default_model": "isnet-anime",
             "supported_models": {
+                "isnet-anime": {
+                    "name": "IS-Net Anime (Specialized for Illustrations & Anime)",
+                    "description": "Gold-standard model trained specifically for 2D illustrations, anime art, characters with props, and separating complex background graphics.",
+                    "repo_id": "skytnt/anime-seg",
+                    "filename": "isnet-anime.onnx",
+                    "url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-anime.onnx",
+                    "input_size": [1024, 1024],
+                    "mean": [0.485, 0.456, 0.406],
+                    "std": [0.229, 0.224, 0.225],
+                    "normalize": True
+                },
                 "birefnet-lite": {
-                    "name": "BiRefNet-Lite (High Quality & Fast)",
-                    "description": "State-of-the-art BiRefNet architecture optimized for ultra-fast GPU inference.",
+                    "name": "BiRefNet-Lite (General Photos & High Quality)",
+                    "description": "State-of-the-art BiRefNet architecture optimized for fast GPU photo inference.",
                     "repo_id": "onnx-community/BiRefNet_lite-ONNX",
                     "filename": "model.onnx",
                     "url": "https://huggingface.co/onnx-community/BiRefNet_lite-ONNX/resolve/main/onnx/model.onnx",
@@ -51,19 +62,8 @@ def load_config() -> dict:
                     "std": [0.229, 0.224, 0.225],
                     "normalize": True
                 },
-                "birefnet-ultra": {
-                    "name": "BiRefNet-Ultra (Maximum Detail)",
-                    "description": "Full BiRefNet model delivering ultimate precision on fine hair, jewelry, and complex alpha edges.",
-                    "repo_id": "onnx-community/BiRefNet-ONNX",
-                    "filename": "model.onnx",
-                    "url": "https://huggingface.co/onnx-community/BiRefNet-ONNX/resolve/main/onnx/model.onnx",
-                    "input_size": [1024, 1024],
-                    "mean": [0.485, 0.456, 0.406],
-                    "std": [0.229, 0.224, 0.225],
-                    "normalize": True
-                },
                 "rmbg-1.4": {
-                    "name": "BRIA RMBG-1.4 (Fast GPU)",
+                    "name": "BRIA RMBG-1.4 (Ultra-Fast ~50ms)",
                     "description": "Standard fast background removal model matching Kreeatif app.",
                     "repo_id": "briaai/RMBG-1.4",
                     "filename": "model.onnx",

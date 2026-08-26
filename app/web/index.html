@@ -70,26 +70,34 @@
             <h3 class="section-title">AI Engine Model</h3>
             <div class="model-select-wrapper">
               <select id="modelSelect" class="custom-select">
-                <option value="birefnet-lite" selected>BiRefNet-Lite (High Quality & Fast)</option>
+                <option value="isnet-anime" selected>IS-Net Anime (Specialized for Illustrations)</option>
+                <option value="birefnet-lite">BiRefNet-Lite (General Photos & Fast)</option>
                 <option value="rmbg-1.4">BRIA RMBG-1.4 (Ultra-Fast ~50ms)</option>
               </select>
             </div>
-            <p class="section-hint" id="modelHint">State-of-the-art BiRefNet architecture optimized for ultra-fast GPU inference (~100ms).</p>
+            <p class="section-hint" id="modelHint">Gold-standard model trained specifically for 2D illustrations, anime art, and characters with props.</p>
           </div>
 
           <div class="panel-section">
-            <h3 class="section-title">Edge Refinement</h3>
+            <h3 class="section-title">Edge Refinement & Cleanup</h3>
             <label class="toggle-switch">
               <input type="checkbox" id="refineEdgesToggle" checked>
               <span class="toggle-slider"></span>
               <span class="toggle-label">Sub-Pixel Hermite Smoothing</span>
             </label>
+            <div style="margin-top: 10px;">
+              <label class="toggle-switch">
+                <input type="checkbox" id="cleanArtifactsToggle" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">Filter Isolated Artifacts & Debris</span>
+              </label>
+            </div>
             <div class="slider-group" id="defringeGroup">
               <div class="slider-header">
-                <span>Defringe Noise Threshold</span>
-                <span class="slider-val" id="defringeVal">12</span>
+                <span>Edge Sensitivity & Cutoff</span>
+                <span class="slider-val" id="defringeVal">15</span>
               </div>
-              <input type="range" id="defringeSlider" min="0" max="50" value="12" class="custom-range">
+              <input type="range" id="defringeSlider" min="0" max="150" value="15" class="custom-range">
             </div>
           </div>
 

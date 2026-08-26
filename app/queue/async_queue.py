@@ -153,6 +153,7 @@ class AsyncInferenceQueue:
         image_bytes_or_pil: Any,
         model_key: Optional[str] = None,
         refine_edges: Optional[bool] = None,
+        clean_artifacts: Optional[bool] = None,
         defringe_low: Optional[int] = None,
         solid_high: Optional[int] = None,
         bg_color: Optional[str] = None,
@@ -170,6 +171,7 @@ class AsyncInferenceQueue:
             image_data=image_bytes_or_pil,
             params={
                 "refine_edges": refine_edges,
+                "clean_artifacts": clean_artifacts,
                 "defringe_low": defringe_low,
                 "solid_high": solid_high,
                 "bg_color": bg_color
@@ -198,6 +200,7 @@ class AsyncInferenceQueue:
                     image_bytes_or_pil,
                     job.model,
                     refine_edges,
+                    clean_artifacts,
                     defringe_low,
                     solid_high,
                     bg_color

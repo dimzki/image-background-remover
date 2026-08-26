@@ -40,9 +40,10 @@ async def download_image_from_url(url: str) -> bytes:
 async def remove_bg_endpoint(
     request: Request,
     file: Optional[UploadFile] = File(None, description="Image file (PNG, JPG, WebP, etc.)"),
-    model: Optional[str] = Form(None, description="Model: 'rmbg-2.0' (default) or 'rmbg-1.4'"),
+    model: Optional[str] = Form(None, description="Model: 'isnet-anime' (default), 'birefnet-lite', or 'rmbg-1.4'"),
     refine_edges: Optional[bool] = Form(True, description="Enable sub-pixel Hermite edge smoothing"),
-    defringe_low: Optional[int] = Form(12, description="Defringing noise suppression (0-100)"),
+    clean_artifacts: Optional[bool] = Form(True, description="Filter isolated floating background debris & bubbles"),
+    defringe_low: Optional[int] = Form(15, description="Defringing noise suppression (0-150)"),
     solid_high: Optional[int] = Form(238, description="Solid interior threshold (150-255)"),
     bg_color: Optional[str] = Form(None, description="Replace background with solid hex color (e.g. '#FFFFFF')"),
     format: Optional[str] = Query("png", description="Output format: 'png' (binary), 'base64' (JSON), or 'mask'")
@@ -64,6 +65,7 @@ async def remove_bg_endpoint(
             image_bytes_or_pil=image_bytes,
             model_key=model,
             refine_edges=refine_edges,
+            clean_artifacts=clean_artifacts,
             defringe_low=defringe_low,
             solid_high=solid_high,
             bg_color=bg_color,
@@ -132,6 +134,7 @@ async def remove_bg_json_endpoint(request: Request, payload: RemoveBgJsonRequest
             image_bytes_or_pil=image_bytes,
             model_key=payload.model,
             refine_edges=payload.refine_edges,
+            clean_artifacts=payload.clean_artifacts,
             defringe_low=payload.defringe_low,
             solid_high=payload.solid_high,
             bg_color=payload.bg_color,
