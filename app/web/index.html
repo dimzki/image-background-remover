@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Background Remover Studio & Server</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dark-theme">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-badge">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="brand-title">BRIA AI <span class="gradient-text">Remover Pro</span></span>
+          <span class="brand-sub">GPU Hardware Accelerated</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="studio">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          Studio
+        </button>
+        <button class="nav-tab" data-tab="batch">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+          Batch Processing
+        </button>
+        <button class="nav-tab" data-tab="monitor">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          API Monitor & Code
+        </button>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div class="status-pill" id="gpuStatusPill" title="Hardware acceleration status">
+        <span class="status-dot pulsing"></span>
+        <span class="status-text" id="gpuStatusText">Detecting GPU...</span>
+      </div>
+
+      <div class="queue-pill" id="queuePill" title="Active worker queue">
+        <span class="queue-label">Queue:</span>
+        <span class="queue-value" id="queueValue">0 active</span>
+      </div>
+
+      <a href="/docs" target="_blank" class="docs-btn" title="Open interactive Swagger API documentation">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Swagger Docs
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-main">
+    <!-- TAB 1: STUDIO -->
+    <section class="tab-content active" id="tab-studio">
+      <div class="studio-layout">
+        <!-- Controls Sidebar -->
+        <aside class="studio-sidebar glass-panel">
+          <div class="panel-section">
+            <h3 class="section-title">AI Engine Model</h3>
+            <div class="model-select-wrapper">
+              <select id="modelSelect" class="custom-select">
+                <option value="birefnet-lite" selected>BiRefNet-Lite (High Quality & Fast)</option>
+                <option value="rmbg-1.4">BRIA RMBG-1.4 (Ultra-Fast ~50ms)</option>
+              </select>
+            </div>
+            <p class="section-hint" id="modelHint">State-of-the-art BiRefNet architecture optimized for ultra-fast GPU inference (~100ms).</p>
+          </div>
+
+          <div class="panel-section">
+            <h3 class="section-title">Edge Refinement</h3>
+            <label class="toggle-switch">
+              <input type="checkbox" id="refineEdgesToggle" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Sub-Pixel Hermite Smoothing</span>
+            </label>
+            <div class="slider-group" id="defringeGroup">
+              <div class="slider-header">
+                <span>Defringe Noise Threshold</span>
+                <span class="slider-val" id="defringeVal">12</span>
+              </div>
+              <input type="range" id="defringeSlider" min="0" max="50" value="12" class="custom-range">
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <h3 class="section-title">Background Preview</h3>
+            <div class="bg-options">
+              <button class="bg-opt-btn active" data-bg="transparent" title="Transparent Grid">
+                <span class="bg-preview-swatch bg-transparent"></span>
+                <span>Transparent</span>
+              </button>
+              <button class="bg-opt-btn" data-bg="#ffffff" title="Solid White">
+                <span class="bg-preview-swatch bg-white"></span>
+                <span>White</span>
+              </button>
+              <button class="bg-opt-btn" data-bg="#0b0f19" title="Deep Dark">
+                <span class="bg-preview-swatch bg-dark"></span>
+                <span>Dark</span>
+              </button>
+              <button class="bg-opt-btn" data-bg="#3b82f6" title="Studio Blue">
+                <span class="bg-preview-swatch bg-blue"></span>
+                <span>Blue</span>
+              </button>
+              <div class="custom-color-picker-wrapper">
+                <input type="color" id="customColorPicker" value="#6366f1" title="Pick custom background color">
+                <span>Custom Hex</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-section studio-actions">
+            <button class="btn btn-primary btn-block" id="downloadBtn" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download PNG
+            </button>
+            <button class="btn btn-secondary btn-block" id="copyClipboardBtn" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy to Clipboard
+            </button>
+            <button class="btn btn-ghost btn-block" id="resetBtn" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              Reset Image
+            </button>
+          </div>
+        </aside>
+
+        <!-- Viewport Area -->
+        <div class="studio-viewport glass-panel" id="studioDropzone">
+          <!-- Empty State / Dropzone -->
+          <div class="empty-viewport" id="emptyViewport">
+            <div class="drop-illustration">
+              <div class="glow-ring"></div>
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <h2>Drag & Drop Image Here</h2>
+            <p>or paste screenshot from clipboard (<kbd>Ctrl</kbd> + <kbd>V</kbd>)</p>
+            <label class="btn btn-primary browse-btn">
+              Browse Image
+              <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            </label>
+            <span class="file-types-hint">Supports PNG, JPG, WebP, TIFF (up to 4K resolution)</span>
+          </div>
+
+          <!-- Active Comparison Viewport -->
+          <div class="comparison-container" id="comparisonContainer" style="display: none;">
+            <div class="canvas-wrapper" id="canvasWrapper">
+              <!-- Background layer (custom color / checkerboard) -->
+              <div class="canvas-bg-layer" id="canvasBgLayer"></div>
+              
+              <!-- Invisible sizer to define natural container bounds -->
+              <img id="sizerImg" class="sizer-img" alt="">
+
+              <!-- Original Image (Left side clipped 0% to PCT) -->
+              <div class="img-layer orig-layer" id="origLayer">
+                <img id="origImg" alt="Original image">
+                <span class="layer-badge badge-orig">Original</span>
+              </div>
+
+              <!-- Processed Image (Right side clipped PCT to 100%) -->
+              <div class="img-layer result-layer" id="resultLayer">
+                <img id="resultImg" alt="Processed transparent image">
+                <span class="layer-badge badge-result">Removed BG</span>
+              </div>
+
+              <!-- Split Handle -->
+              <div class="split-slider" id="splitSlider">
+                <div class="slider-line"></div>
+                <div class="slider-handle">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/><polyline points="9 18 3 12 9 6"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/><polyline points="15 18 21 12 15 6"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Viewport Overlay Toolbar -->
+            <div class="viewport-toolbar">
+              <div class="stats-badge" id="telemetryBadge">
+                <span id="latencyStat">⚡ 85 ms</span>
+                <span class="dot-sep">•</span>
+                <span id="dimStat">1920x1080</span>
+                <span class="dot-sep">•</span>
+                <span id="modelStat">RMBG-2.0</span>
+              </div>
+              <div class="zoom-controls">
+                <button class="zoom-btn" id="zoomOutBtn" title="Zoom Out">−</button>
+                <span class="zoom-level" id="zoomLevelText">100%</span>
+                <button class="zoom-btn" id="zoomInBtn" title="Zoom In">+</button>
+                <button class="zoom-btn" id="zoomResetBtn" title="Fit to View">Fit</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading Spinner Overlay -->
+          <div class="processing-overlay" id="processingOverlay" style="display: none;">
+            <div class="spinner-ring"></div>
+            <h3 id="processingStatusText">Processing with GPU Acceleration...</h3>
+            <p id="processingSubText">Applying AI model & Hermite edge smoothing</p>
+            <div class="download-progress-bar-wrap" id="dlProgressWrap" style="display: none;">
+              <div class="download-progress-bar" id="dlProgressBar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BATCH PROCESSING -->
+    <section class="tab-content" id="tab-batch">
+      <div class="batch-layout glass-panel">
+        <div class="batch-header">
+          <div>
+            <h2>Batch Background Removal</h2>
+            <p>Upload multiple images simultaneously. Parallel processing on GPU queue.</p>
+          </div>
+          <div class="batch-actions">
+            <label class="btn btn-secondary">
+              Add Images
+              <input type="file" id="batchFileInput" accept="image/*" multiple style="display: none;">
+            </label>
+            <button class="btn btn-primary" id="downloadBatchZipBtn" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="15"/></svg>
+              Download All (ZIP)
+            </button>
+            <button class="btn btn-ghost" id="clearBatchBtn" disabled>Clear All</button>
+          </div>
+        </div>
+
+        <!-- Batch Grid -->
+        <div class="batch-grid" id="batchGrid">
+          <div class="batch-empty" id="batchEmpty">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <h3>No Batch Images Uploaded</h3>
+            <p>Drag and drop multiple images here or click "Add Images" to start bulk cutout.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: API MONITOR & INTEGRATION CODE -->
+    <section class="tab-content" id="tab-monitor">
+      <div class="monitor-layout">
+        <!-- Live Request Inspector -->
+        <div class="monitor-card glass-panel">
+          <div class="card-header">
+            <h3>
+              <span class="status-dot active"></span>
+              Live Backend API Requests
+            </h3>
+            <span class="refresh-indicator" id="lastPollTime">Live polling</span>
+          </div>
+
+          <div class="table-container">
+            <table class="logs-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Method</th>
+                  <th>Endpoint</th>
+                  <th>Status</th>
+                  <th>Latency</th>
+                  <th>Client IP</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody">
+                <tr><td colspan="7" class="empty-table">No API requests recorded yet. Incoming backend requests will appear here live.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Code Generator for BE Team -->
+        <div class="code-card glass-panel">
+          <div class="card-header">
+            <h3>Backend Integration Snippets</h3>
+            <div class="code-tabs">
+              <button class="code-tab active" data-lang="nodejs">Node.js</button>
+              <button class="code-tab" data-lang="python">Python</button>
+              <button class="code-tab" data-lang="curl">cURL</button>
+              <button class="code-tab" data-lang="csharp">C# (.NET)</button>
+              <button class="code-tab" data-lang="php">PHP</button>
+            </div>
+          </div>
+          <div class="code-viewer">
+            <pre><code id="codeSnippetContent"></code></pre>
+          <div class="guide-pdf-box">
+            <span>📄 Full Backend Integration Manual (PDF) is generated in <code>docs/Backend_Integration_Guide.pdf</code></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Queue Management Modal -->
+    <div class="modal-backdrop" id="queueModal" style="display: none;">
+      <div class="modal-dialog glass-panel">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <h3>GPU Inference Queue & Active Tasks</h3>
+          </div>
+          <div class="modal-header-actions">
+            <button class="btn btn-ghost btn-sm" id="modalClearQueueBtn">Clear All Queued</button>
+            <button class="modal-close-btn" id="modalCloseBtn" title="Close">✕</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="queue-jobs-list" id="queueJobsList">
+            <div class="queue-empty-state">
+              <span class="status-dot" style="background: var(--success); width: 12px; height: 12px;"></span>
+              <p>GPU worker queue is currently idle. No active or pending tasks.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
