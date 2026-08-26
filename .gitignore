@@ -1,0 +1,38 @@
+# Byte-compiled / Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Local AI Models & Weights (>100MB, auto-downloaded on first run)
+models/
+_hf_cache/
+_torch_cache/
+_onnx_cache/
+*.onnx
+*.onnx.tmp
+
+# Executables (source launcher.cs is kept in repo)
+Background Remover.exe
+*.exe
+
+# Logs
+logs/
+*.log
+
+# Environment & local configs
+.env
+.env.*
+*.local
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
